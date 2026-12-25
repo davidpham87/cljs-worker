@@ -8,7 +8,8 @@
             [clojure.core.async :as a]
             [clojure.test :refer [async deftest is testing]]
             [cognitect.transit :as t]
-            [re-frame.core :as rf]))
+            [re-frame.core :as rf]
+            [re-frame.registrar :as rf-reg]))
 
 (def ^:private transit-codec
   (let [w (t/writer :json)
@@ -193,6 +194,10 @@
   (testing "request-chan! and stream-chan! integrate cleanly with core.async"
     (async done
       (let [{:keys [worker scope]} (make-mock-pair)
+            h   (wa/spawn-worker-chan!
+                 {:worker/id     :async-t
+                  :worker/source {:source/type :factory
+                                  :source/fn   (fn [_] worker)}})
             srv (ws/serve-worker!
                  {:scope scope
                   :ops   {:echo (fn [p _] p)
@@ -200,10 +205,6 @@
                                   (emit! "h")
                                   (emit! "i")
                                   "hi")}})
-            h   (wa/spawn-worker-chan!
-                 {:worker/id     :async-t
-                  :worker/source {:source/type :factory
-                                  :source/fn   (fn [_] worker)}})
             r-ch (wa/request-chan! h {:op :echo :payload {:k 7}})
             {s-ch :chan} (wa/stream-chan! h {:op :gen :payload {}})]
         (a/go
@@ -247,29 +248,37 @@
 
 (deftest rf-adapter-multi-worker-isolation
   (testing "rf adapter isolates multiple workers under [:cljs-worker/state id]"
-    (let [m1  (make-mock-pair)
-          m2  (make-mock-pair)
-          s1  (ws/serve-worker! {:scope (:scope m1) :ops {:id (fn [_ _] :w1)}})
-          s2  (ws/serve-worker! {:scope (:scope m2) :ops {:id (fn [_ _] :w2)}})
-          got (atom {})]
-      (rf/reg-event-db ::save (fn [db [_ k msg]]
-                                (swap! got assoc k (:msg/payload msg))
-                                db))
-      (rf/dispatch-sync [::wrf/set-status :w1 :idle nil])
-      (rf/dispatch-sync [::wrf/set-status :w2 :idle nil])
-      (let [start-fx (rf/get-handler :fx :cljs-worker/start)
-            send-fx  (rf/get-handler :fx :cljs-worker/send)
-            term-fx  (rf/get-handler :fx :cljs-worker/terminate)]
+    (async done
+      (let [m1       (make-mock-pair)
+            m2       (make-mock-pair)
+            got      (atom {})
+            start-fx (rf-reg/get-handler :fx :cljs-worker/start)
+            send-fx  (rf-reg/get-handler :fx :cljs-worker/send)
+            term-fx  (rf-reg/get-handler :fx :cljs-worker/terminate)]
+        (rf/reg-event-db ::save (fn [db [_ k msg]]
+                                  (swap! got assoc k (:msg/payload msg))
+                                  db))
+        (rf/dispatch-sync [::wrf/set-status :w1 :idle nil])
+        (rf/dispatch-sync [::wrf/set-status :w2 :idle nil])
         (start-fx {:worker/id     :w1
                    :worker/source {:source/type :factory
                                    :source/fn   (fn [_] (:worker m1))}})
         (start-fx {:worker/id     :w2
                    :worker/source {:source/type :factory
                                    :source/fn   (fn [_] (:worker m2))}})
-        (send-fx {:worker/id :w1 :op :id :payload {} :on-success [::save :a]})
-        (send-fx {:worker/id :w2 :op :id :payload {} :on-success [::save :b]})
-        (is (= {:a :w1 :b :w2} @got))
-        (term-fx :w1)
-        (term-fx :w2)
-        ((:stop! s1))
-        ((:stop! s2))))))
+        (let [s1 (ws/serve-worker! {:scope (:scope m1) :ops {:id (fn [_ _] :w1)}})
+              s2 (ws/serve-worker! {:scope (:scope m2) :ops {:id (fn [_ _] :w2)}})]
+          (send-fx {:worker/id :w1 :op :id :payload {} :on-success [::save :a]})
+          (send-fx {:worker/id :w2 :op :id :payload {} :on-success [::save :b]})
+          (js/setTimeout
+           (fn []
+             (is (= {:a :w1 :b :w2} @got))
+             (is (= :ready @(rf/subscribe [::wrf/status :w1])))
+             (is (= :ready @(rf/subscribe [::wrf/status :w2])))
+             (is (= 0 @(rf/subscribe [::wrf/in-flight :w1])))
+             (term-fx :w1)
+             (term-fx :w2)
+             ((:stop! s1))
+             ((:stop! s2))
+             (done))
+           20))))))

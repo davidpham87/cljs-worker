@@ -50,7 +50,7 @@
 (rf/reg-sub
  ::ready?
  (fn [[_ worker-id]] (rf/subscribe [::status worker-id]))
- (fn [st _] (identical? st :ready)))
+ (fn [st _] (= st :ready)))
 
 (rf/reg-sub
  ::in-flight

@@ -50,7 +50,7 @@
                                              (a/put! event-ch msg)
                                              (when on-event (on-event msg)))
                          :worker/on-status (fn [st err]
-                                             (when (identical? st :terminated)
+                                             (when (= st :terminated)
                                                (a/close! event-ch))
                                              (when on-status
                                                (on-status st err)))))]

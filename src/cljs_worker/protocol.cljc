@@ -14,16 +14,16 @@
 (defn terminal-kind?
   "Returns true when msg-kind always ends a pending request."
   [msg-kind]
-  (or (identical? msg-kind :reply)
-      (identical? msg-kind :error)
-      (identical? msg-kind :cancel)))
+  (or (= msg-kind :reply)
+      (= msg-kind :error)
+      (= msg-kind :cancel)))
 
 (defn terminal?
   "Returns true when msg terminates a pending request."
   [{:msg/keys [kind done?]}]
   (cond
     (terminal-kind? kind) true
-    (identical? kind :stream) (true? done?)
+    (= kind :stream) (true? done?)
     :else false))
 
 (defn normalize-error

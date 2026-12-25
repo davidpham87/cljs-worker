@@ -26,7 +26,7 @@
 
 (defn- post-reply!
   [scope codec req-id op value]
-  (when-not (identical? value handled)
+  (when-not (= value handled)
     (if (transfer-result? value)
       (browser/post-frame!
        scope codec
@@ -146,7 +146,7 @@
 (defn- route-message!
   [{:keys [scope codec] :as srv-opts} state-atom cancelled on-cancel msg]
   (cond
-    (identical? (:msg/kind msg) :cancel)
+    (= (:msg/kind msg) :cancel)
     (handle-cancel! cancelled on-cancel msg)
     (:ready? @state-atom)
     (run-op! srv-opts cancelled msg)

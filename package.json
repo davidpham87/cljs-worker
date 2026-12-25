@@ -6,12 +6,13 @@
   "type": "module",
   "scripts": {
     "test:cljc": "clojure -X:test",
-    "test:node": "shadow-cljs compile node-test && node target/node-tests.js",
+    "test:node": "shadow-cljs compile node-test && node target/node-tests.cjs",
     "test:browser": "shadow-cljs compile browser-test && node scripts/run-browser-tests.mjs",
-    "bench": "shadow-cljs compile bench && node target/bench.js"
+    "bench": "shadow-cljs compile bench && node target/bench.cjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1",
+    "react": "^19.3.1",
     "shadow-cljs": "^3.6.0"
   }
 }

@@ -111,16 +111,16 @@
 
 (defn- schedule-flush!
   [mode flush-ms cb]
-  (if (and (identical? mode :raf)
+  (if (and (= mode :raf)
            (exists? js/requestAnimationFrame))
     {:type :raf
      :id   (js/requestAnimationFrame cb)}
     {:type :timeout
-     :id   (js/setTimeout cb (if (identical? mode :raf) 16 (or flush-ms 16)))}))
+     :id   (js/setTimeout cb (if (= mode :raf) 16 (or flush-ms 16)))}))
 
 (defn- cancel-scheduled!
   [{:keys [type id]}]
-  (if (and (identical? type :raf)
+  (if (and (= type :raf)
            (exists? js/cancelAnimationFrame))
     (js/cancelAnimationFrame id)
     (js/clearTimeout id)))
@@ -216,7 +216,7 @@
 (defn- deliver-terminal!
   [msg {:keys [on-success on-error on-done]}]
   (when on-done (on-done msg))
-  (if (identical? (:msg/kind msg) :error)
+  (if (= (:msg/kind msg) :error)
     (when on-error (on-error msg))
     (when on-success (on-success msg))))
 

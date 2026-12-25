@@ -33,7 +33,7 @@
 (defn- record-settlements
   [settled effects]
   (reduce (fn [acc [k id]]
-            (if (identical? k :fx/settle)
+            (if (= k :fx/settle)
               (update acc id (fnil inc 0))
               acc))
           settled
