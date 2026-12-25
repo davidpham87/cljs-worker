@@ -25,7 +25,9 @@
       --gain-dark: #54d191;
       --warn-light: #9a5b00;
       --warn-dark: #f2b45a;
-      --code-bg-light: #151b24;
+      --deep-light: #5a38a8;
+      --deep-dark: #c5a3ff;
+      --code-bg-light: #131922;
       --code-bg-dark: #0b0e14;
       --code-text: #e6edf3;
 
@@ -38,6 +40,7 @@
       --accent: var(--accent-light);
       --gain: var(--gain-light);
       --warn: var(--warn-light);
+      --deep: var(--deep-light);
       --code-bg: var(--code-bg-light);
       --scrollbar-track: #e8ecf2;
       --scrollbar-thumb: #6a7688;
@@ -52,6 +55,7 @@
         --accent: var(--accent-dark);
         --gain: var(--gain-dark);
         --warn: var(--warn-dark);
+        --deep: var(--deep-dark);
         --code-bg: var(--code-bg-dark);
         --scrollbar-track: #1b2230;
         --scrollbar-thumb: #7b899e;
@@ -67,6 +71,7 @@
         --accent: light-dark(var(--accent-light), var(--accent-dark));
         --gain: light-dark(var(--gain-light), var(--gain-dark));
         --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --deep: light-dark(var(--deep-light), var(--deep-dark));
         --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
         --scrollbar-track: light-dark(#e8ecf2, #1b2230);
         --scrollbar-thumb: light-dark(#6a7688, #7b899e);
@@ -118,24 +123,36 @@
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 0.08em 0.35em;
-      font-size: 0.9em;
+      font-size: 0.88em;
     }
 
+    /* Syntax-highlighted code blocks (always dark surface for high contrast) */
     pre {
       background: var(--code-bg);
       color: var(--code-text);
       color-scheme: dark;
-      padding: 1rem;
+      padding: 0.95rem 1.1rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       overflow-x: auto;
-      font-size: 0.86rem;
-      line-height: 1.48;
-      margin: 0.9rem 0;
+      font-size: 0.85rem;
+      line-height: 1.52;
+      margin: 0.85rem 0;
+      tab-size: 2;
     }
 
+    .tok-com  { color: #8fa1b9; font-style: italic; }
+    .tok-kw   { color: #79c0ff; }
+    .tok-fn   { color: #d2a8ff; font-weight: 600; }
+    .tok-type { color: #f2cc60; }
+    .tok-str  { color: #7ee787; }
+    .tok-num  { color: #ffa657; }
+    .tok-op   { color: #ff7b72; font-weight: 600; }
+    .tok-punc { color: #9aa8bd; }
+    .tok-tag  { color: #a5d6ff; font-weight: 700; }
+
     .wrap {
-      max-inline-size: 56rem;
+      max-inline-size: 58rem;
       margin-inline: auto;
       padding: 1.5rem 1.25rem 4rem;
     }
@@ -166,14 +183,14 @@
     .lead {
       font-size: 1.05rem;
       color: var(--muted);
-      max-inline-size: 62ch;
-      margin: 0 0 1.1rem;
+      max-inline-size: 64ch;
+      margin: 0 0 1rem;
     }
 
     nav.toc {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
       margin-block-start: 1rem;
     }
 
@@ -181,14 +198,50 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 0.25rem 0.75rem;
-      font-size: 0.84rem;
+      padding: 0.22rem 0.72rem;
+      font-size: 0.82rem;
       font-weight: 600;
       text-decoration: none;
     }
 
     nav.toc a:hover {
       border-color: var(--accent);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block: 0.9rem 0.2rem;
+    }
+
+    .btn {
+      appearance: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--deep);
+      color: var(--deep);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .layer-legend {
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
     .kpi-grid {
@@ -226,39 +279,43 @@
       margin-block-end: 1.25rem;
     }
 
+    section.card.highlight {
+      border-color: var(--accent);
+    }
+
     h2 {
       font-size: 1.32rem;
-      margin: 0 0 0.75rem;
+      margin: 0 0 0.7rem;
       line-height: 1.25;
     }
 
     h3 {
-      font-size: 0.92rem;
+      font-size: 0.86rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
-      margin: 1rem 0 0.35rem;
+      margin: 0.95rem 0 0.35rem;
     }
 
     p {
       margin: 0.55rem 0;
-      max-inline-size: 72ch;
+      max-inline-size: 74ch;
     }
 
     ul, ol {
       margin: 0.5rem 0;
       padding-inline-start: 1.35rem;
-      max-inline-size: 70ch;
+      max-inline-size: 72ch;
     }
 
     li {
-      margin-block-end: 0.3rem;
+      margin-block-end: 0.32rem;
     }
 
     .split {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-      gap: 0.9rem;
+      gap: 0.85rem;
       margin-block: 0.85rem;
     }
 
@@ -273,6 +330,52 @@
       margin-block-start: 0;
     }
 
+    details.deep-dive {
+      margin-block-start: 0.95rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--deep);
+      border-radius: 8px;
+      padding: 0.1rem 0.95rem;
+    }
+
+    details.deep-dive[open] {
+      padding-block-end: 0.85rem;
+    }
+
+    details.deep-dive summary {
+      cursor: pointer;
+      padding: 0.65rem 0;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--deep);
+      list-style-position: outside;
+    }
+
+    details.deep-dive summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      margin-inline-end: 0.3rem;
+    }
+
+    .badge.main { color: var(--warn); border-color: var(--warn); }
+    .badge.worker { color: var(--accent); border-color: var(--accent); }
+    .badge.wire { color: var(--gain); border-color: var(--gain); }
+
     .callout {
       border-inline-start: 4px solid var(--warn);
       background: var(--surface-alt);
@@ -283,6 +386,23 @@
 
     .callout.win {
       border-inline-start-color: var(--gain);
+    }
+
+    .diagram-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-block: 1rem;
+      overflow-x: auto;
+    }
+
+    .diagram-box svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      max-inline-size: 52rem;
+      margin-inline: auto;
     }
 
     .chart-box {
@@ -301,7 +421,7 @@
 
     .bar-row {
       display: grid;
-      grid-template-columns: 11rem 1fr 5.5rem;
+      grid-template-columns: 11.5rem 1fr 5.5rem;
       gap: 0.6rem;
       align-items: center;
       margin-block: 0.35rem;
@@ -322,13 +442,8 @@
       background: var(--accent);
     }
 
-    .bar-fill.fast {
-      background: var(--gain);
-    }
-
-    .bar-fill.slow {
-      background: var(--warn);
-    }
+    .bar-fill.fast { background: var(--gain); }
+    .bar-fill.slow { background: var(--warn); }
 
     .bar-num {
       text-align: end;
@@ -350,7 +465,7 @@
       width: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
     }
 
     caption {
@@ -369,7 +484,7 @@
     }
 
     th, td {
-      padding: 0.55rem 0.75rem;
+      padding: 0.55rem 0.72rem;
       border-bottom: 1px solid var(--border);
       text-align: start;
       vertical-align: top;
@@ -403,30 +518,25 @@
       table, thead, tbody, tr, th, td {
         display: block;
       }
-
       thead {
         display: none;
       }
-
       tbody tr {
         margin: 0.65rem;
         border: 1px solid var(--border);
         border-radius: 8px;
         overflow: hidden;
       }
-
       tbody th {
         position: sticky;
         inset-block-start: 0;
         background: var(--surface-alt);
       }
-
       td {
         display: flex;
         justify-content: space-between;
         gap: 1rem;
       }
-
       td::before {
         content: attr(data-label);
         font-weight: 600;
@@ -461,7 +571,7 @@
         We moved heavy work off the main thread in <code>easy-cv</code> and
         <code>bb-web-ds-tools</code>. Then we watched the browser spend half a
         second turning a database file into a string of commas. Here is every
-        fix, explained once for beginners and once for practitioners.
+        fix in three layers: beginner, practitioner, and under the hood.
       </p>
       <p>
         Source: <a href="https://github.com/davidpham87/cljs-worker">davidpham87/cljs-worker</a>
@@ -470,6 +580,7 @@
         <a href="https://github.com/davidpham87/bb-web-ds-tools">bb-web-ds-tools</a>
       </p>
       <nav class="toc" aria-label="Page sections">
+        <a href="#mental-model">2 Realms &amp; Bill</a>
         <a href="#scoreboard">Scoreboard</a>
         <a href="#step-1">1. Un-braid</a>
         <a href="#step-2">2. Zero-Copy Bytes</a>
@@ -481,6 +592,15 @@
         <a href="#step-8">8. Bugs Caught</a>
         <a href="#run">Run It</a>
       </nav>
+      <div class="controls-row">
+        <span class="layer-legend">
+          Click any purple <strong>Under the Hood</strong> drawer to trace the
+          exact implementation line by line.
+        </span>
+        <button type="button" class="btn" id="toggle-all-deep">
+          Expand all deep dives
+        </button>
+      </div>
     </header>
 
     <div class="kpi-grid" aria-label="Measured headline gains">
@@ -501,6 +621,217 @@
         <div class="kpi-label">AI token bursts flushed per animation frame</div>
       </div>
     </div>
+
+    <section class="card highlight" id="mental-model">
+      <h2>First, Two Fair Questions About How Workers Really Work</h2>
+
+      <h3>Question 1: Why do we pass <code>:codec</code> on both sides? Do we transfer it?</h3>
+      <p>
+        <strong>No. We never send the codec over the wire.</strong> In fact, the
+        browser forbids it. Try sending a function through
+        <code>postMessage</code>, and JavaScript throws a
+        <code>DataCloneError</code> before the message even leaves the room.
+      </p>
+      <p>
+        The main thread and the worker run in <strong>two separate JS realms</strong>.
+        They have separate memory heaps, separate globals, and separate copies of
+        your code. Passing <code>:codec transit-codec</code> to both
+        <code>spawn-worker!</code> and <code>serve-worker!</code> simply tells
+        each side which local function to run before and after the mail slot.
+        Two spies agree on the codebook before they split up. Nobody mails the
+        codebook inside every postcard.
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 820 270" role="img" aria-labelledby="realm-title realm-desc">
+          <title id="realm-title">Two separate JS realms connected by postMessage</title>
+          <desc id="realm-desc">
+            The main thread and the worker thread each keep their own local codec,
+            state, and code. Only encoded messages and transferred ArrayBuffers
+            cross the postMessage wire.
+          </desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <!-- Main Thread box -->
+          <rect x="14" y="18" width="250" height="234" rx="12" fill="var(--surface)" stroke="var(--warn)" stroke-width="2"></rect>
+          <text x="139" y="44" text-anchor="middle" fill="var(--warn)" font-size="13" font-weight="700">MAIN THREAD REALM</text>
+          <text x="139" y="61" text-anchor="middle" fill="var(--muted)" font-size="11">Own heap · owns DOM &amp; UI</text>
+
+          <rect x="30" y="76" width="218" height="44" rx="7" fill="var(--surface-alt)" stroke="var(--border)"></rect>
+          <text x="139" y="95" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">UI / Re-frame / rAF pump</text>
+          <text x="139" y="111" text-anchor="middle" fill="var(--muted)" font-size="10.5">stays here (never sent)</text>
+
+          <rect x="30" y="130" width="218" height="46" rx="7" fill="var(--surface-alt)" stroke="var(--border)"></rect>
+          <text x="139" y="149" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Local :codec {:encode :decode}</text>
+          <text x="139" y="166" text-anchor="middle" fill="var(--muted)" font-size="10.5">reused reader &amp; writer functions</text>
+
+          <rect x="30" y="186" width="218" height="50" rx="7" fill="var(--surface-alt)" stroke="var(--border)"></rect>
+          <text x="139" y="206" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">protocol.cljc state + timers</text>
+          <text x="139" y="223" text-anchor="middle" fill="var(--muted)" font-size="10.5">:worker/pending map · setTimeout</text>
+
+          <!-- Wire middle -->
+          <rect x="296" y="64" width="228" height="142" rx="12" fill="var(--surface-alt)" stroke="var(--gain)" stroke-width="2" stroke-dasharray="6 4"></rect>
+          <text x="410" y="90" text-anchor="middle" fill="var(--gain)" font-size="13" font-weight="700">postMessage WIRE</text>
+          <text x="410" y="109" text-anchor="middle" fill="var(--muted)" font-size="10.5">Only data crosses here</text>
+
+          <rect x="312" y="122" width="196" height="32" rx="6" fill="var(--surface)" stroke="var(--border)"></rect>
+          <text x="410" y="142" text-anchor="middle" fill="var(--text)" font-size="10.5" font-family="ui-monospace, monospace">["__cw_t__", header, buf]</text>
+
+          <text x="410" y="172" text-anchor="middle" fill="var(--text)" font-size="10.5">header = 164 B string</text>
+          <text x="410" y="189" text-anchor="middle" fill="var(--gain)" font-size="10.5" font-weight="700">buf = pointer handoff (0 copy)</text>
+
+          <!-- Arrows -->
+          <line x1="264" y1="115" x2="294" y2="115" stroke="var(--text)" stroke-width="1.8" marker-end="url(#arrow)"></line>
+          <line x1="526" y1="115" x2="554" y2="115" stroke="var(--text)" stroke-width="1.8" marker-end="url(#arrow)"></line>
+          <line x1="554" y1="158" x2="526" y2="158" stroke="var(--text)" stroke-width="1.8" marker-end="url(#arrow)"></line>
+          <line x1="294" y1="158" x2="264" y2="158" stroke="var(--text)" stroke-width="1.8" marker-end="url(#arrow)"></line>
+
+          <text x="279" y="107" text-anchor="middle" fill="var(--muted)" font-size="9.5">enc</text>
+          <text x="540" y="107" text-anchor="middle" fill="var(--muted)" font-size="9.5">dec</text>
+          <text x="540" y="173" text-anchor="middle" fill="var(--muted)" font-size="9.5">enc</text>
+          <text x="279" y="173" text-anchor="middle" fill="var(--muted)" font-size="9.5">dec</text>
+
+          <!-- Worker Thread box -->
+          <rect x="556" y="18" width="250" height="234" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"></rect>
+          <text x="681" y="44" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="700">WORKER THREAD REALM</text>
+          <text x="681" y="61" text-anchor="middle" fill="var(--muted)" font-size="11">Own heap · no DOM access</text>
+
+          <rect x="572" y="76" width="218" height="44" rx="7" fill="var(--surface-alt)" stroke="var(--border)"></rect>
+          <text x="681" y="95" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Heavy work (:ops map)</text>
+          <text x="681" y="111" text-anchor="middle" fill="var(--muted)" font-size="10.5">SQLite WASM · AI · SCI · solver</text>
+
+          <rect x="572" y="130" width="218" height="46" rx="7" fill="var(--surface-alt)" stroke="var(--border)"></rect>
+          <text x="681" y="149" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Local :codec {:encode :decode}</text>
+          <text x="681" y="166" text-anchor="middle" fill="var(--muted)" font-size="10.5">separate instance loaded in worker</text>
+
+          <rect x="572" y="186" width="218" height="50" rx="7" fill="var(--surface-alt)" stroke="var(--border)"></rect>
+          <text x="681" y="206" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">serve-worker! queue + cancel</text>
+          <text x="681" y="223" text-anchor="middle" fill="var(--muted)" font-size="10.5">FIFO :init gate · js/Set cancelled</text>
+        </svg>
+      </div>
+
+      <h3>Question 2: If the main thread still sends and reads messages, how do we save time?</h3>
+      <p>
+        Great catch. Moving SQLite or an LLM to a worker moves the
+        <strong>compute</strong> off the main thread. It does <em>not</em>
+        erase the <strong>shipping bill</strong>. Every round-trip pays all
+        seven steps below:
+      </p>
+      <p>
+        <code>Main encode</code> → <code>Wire</code> → <code>Worker decode</code>
+        → <code>Worker compute</code> → <code>Worker encode</code> →
+        <code>Wire</code> → <code>Main decode + UI render</code>.
+      </p>
+      <p>
+        If the worker mails back a 12.58 MB JSON string of comma-separated
+        numbers, the <strong>main thread still stalls</strong> parsing that
+        string and allocating four million boxed numbers! That is why our fixes
+        target <em>specific threads</em> on that seven-step bill.
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="thread-bill-caption" class="table-wrapper">
+        <table>
+          <caption id="thread-bill-caption">
+            Which thread actually saves time from each optimization?
+          </caption>
+          <thead>
+            <tr>
+              <th>Optimization</th>
+              <th>Thread(s) Helped</th>
+              <th>Work Removed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Two-part Transferable frame</th>
+              <td data-label="Thread(s) Helped">
+                <span class="badge worker">Worker</span>
+                <span class="badge wire">IPC</span>
+                <span class="badge main">Main</span>
+              </td>
+              <td data-label="Work Removed">
+                Removes <code>vec</code> + JSON encode on worker, 4–12 MB copy
+                in browser IPC, and JSON parse + number boxing on main thread.
+              </td>
+            </tr>
+            <tr>
+              <th>Structured clone vs Transit</th>
+              <td data-label="Thread(s) Helped">
+                <span class="badge worker">Worker</span>
+                <span class="badge main">Main</span>
+              </td>
+              <td data-label="Work Removed">
+                Uses the browser's C++ clone engine on both sides instead of a
+                JS Transit serializer and parser.
+              </td>
+            </tr>
+            <tr>
+              <th>Shallow JS codec adapter</th>
+              <td data-label="Thread(s) Helped">
+                <span class="badge main">Main</span>
+              </td>
+              <td data-label="Work Removed">
+                Main thread skips recursive <code>js-&gt;clj</code> on every
+                <code>token</code>, <code>progress</code>, and
+                <code>ready</code> frame.
+              </td>
+            </tr>
+            <tr>
+              <th>rAF <code>:concat</code> stream pump</th>
+              <td data-label="Thread(s) Helped">
+                <span class="badge main">Main</span>
+              </td>
+              <td data-label="Work Removed">
+                Cuts Re-frame dispatches and React renders from 2,000 down to 1
+                per frame. Avoids repeated string copying.
+              </td>
+            </tr>
+            <tr>
+              <th>Optional timeouts</th>
+              <td data-label="Thread(s) Helped">
+                <span class="badge main">Main</span>
+              </td>
+              <td data-label="Work Removed">
+                Skips <code>setTimeout</code> registration and timer closures
+                when <code>:timeout-ms</code> is <code>nil</code>.
+              </td>
+            </tr>
+            <tr>
+              <th>Cooperative <code>:cancelled?</code></th>
+              <td data-label="Thread(s) Helped">
+                <span class="badge worker">Worker</span>
+                <span class="badge wire">IPC</span>
+                <span class="badge main">Main</span>
+              </td>
+              <td data-label="Work Removed">
+                Worker stops early and drops trailing replies, so main never
+                receives or decodes dead results.
+              </td>
+            </tr>
+            <tr>
+              <th>Bounded pre-<code>:init</code> queue</th>
+              <td data-label="Thread(s) Helped">
+                <span class="badge worker">Worker</span>
+              </td>
+              <td data-label="Work Removed">
+                Stops startup request bursts from growing worker memory before
+                SQLite or WASM finishes opening.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout">
+        <strong>One more nuance:</strong> A Transferable is <em>zero-copy</em>,
+        not <em>zero-time</em>. The browser still flips ownership metadata
+        across threads (~0.40 ms for a 4 MB round-trip in Chromium). Still, 0.40
+        ms beats 440.30 ms the way a bicycle beats swimming across a lake.
+      </p>
+    </section>
 
     <section class="card" id="scoreboard">
       <h2>The Scoreboard (Measured Logs)</h2>
@@ -579,7 +910,7 @@
               <th>ID generation ×20,000 (<code>bench</code>)</th>
               <td class="num" data-label="Before">40.71 ms</td>
               <td class="num" data-label="After">43.12 ms</td>
-              <td class="num" data-label="Gain">0.94×</td>
+              <td class="num gain" data-label="Gain">0.94×</td>
               <td data-label="Notes">Wash — pure map alloc offset counter savings</td>
             </tr>
           </tbody>
@@ -606,10 +937,11 @@
       </div>
 
       <p class="callout">
-        <strong>Note on units:</strong> In the Node SQLite export test,
-        <code>after</code> measures encode + decode of the 164-byte header only.
-        The real Chromium row measures the full 4 MB worker round-trip across
-        threads.
+        <strong>Honest measurement note:</strong> In the Node SQLite export row,
+        <code>after</code> measures encode + decode of the 164-byte header only
+        (because Node has no IPC transfer inside the same heap). The Chromium
+        row below it measures the <strong>real</strong> 4 MB round-trip across
+        two OS threads.
       </p>
     </section>
 
@@ -641,22 +973,39 @@
           </p>
         </div>
       </div>
-      <pre><code>cljs-worker/
-  src/cljs_worker/
-    protocol.cljc   ;; pure envelopes + bounded queue + state machine
-    browser.cljs    ;; URL/Blob, codecs, Transferables, rAF pump
-    server.cljs     ;; serve-worker! (:ops, :init gate, cancel set)
-    async.cljs      ;; opt-in core.async channels
-    rf.cljs         ;; opt-in multi-worker Re-frame effects
-  dev/cljs_worker/
-    spec.cljc       ;; Malli schemas (dev + PBT only, 0 runtime cost)</code></pre>
-      <p>
-        We kept <code>metosin/malli</code> out of runtime <code>:deps</code>.
-        That gave us two wins: zero schema walks on hot paths, and zero version
-        fights between <code>0.20.0</code>, <code>0.20.3</code>, and
-        <code>0.20.4</code>. (If three repos share a kitchen, somebody always
-        brings three different blenders.)
-      </p>
+      <details class="deep-dive">
+        <summary>Under the Hood: Pure State Machine Returning Effects</summary>
+        <p>
+          Every event enters <code>protocol.cljc</code> as plain data and
+          returns <code>{:state next-state :effects [...]}</code>. It never
+          touches <code>js/Worker</code> or <code>js/setTimeout</code> directly.
+        </p>
+<pre><code><span class="tok-com">;; src/cljs_worker/browser.cljs — runs on MAIN thread</span>
+<span class="tok-punc">(</span><span class="tok-fn">defn-</span> apply-transition!
+  <span class="tok-punc">[{</span><span class="tok-kw">:keys</span> <span class="tok-punc">[</span>state-atom on-status<span class="tok-punc">]</span> <span class="tok-kw">:as</span> ctx<span class="tok-punc">}</span> transition-fn<span class="tok-punc">]</span>
+  <span class="tok-punc">(</span><span class="tok-fn">let</span> <span class="tok-punc">[</span>prev-status <span class="tok-punc">(</span><span class="tok-kw">:worker/status</span> <span class="tok-op">@</span>state-atom<span class="tok-punc">)</span>
+        <span class="tok-punc">{</span><span class="tok-kw">:keys</span> <span class="tok-punc">[</span>state effects<span class="tok-punc">]}</span> <span class="tok-punc">(</span>transition-fn <span class="tok-op">@</span>state-atom<span class="tok-punc">)</span>
+        next-status <span class="tok-punc">(</span><span class="tok-kw">:worker/status</span> state<span class="tok-punc">)]</span>
+    <span class="tok-punc">(</span><span class="tok-fn">reset!</span> state-atom state<span class="tok-punc">)</span>          <span class="tok-com">;; commit pure state first</span>
+    <span class="tok-punc">(</span><span class="tok-fn">when</span> <span class="tok-punc">(</span><span class="tok-fn">and</span> on-status <span class="tok-punc">(</span><span class="tok-fn">not=</span> prev-status next-status<span class="tok-punc">))</span>
+      <span class="tok-punc">(</span>on-status next-status <span class="tok-punc">(</span><span class="tok-kw">:worker/error</span> state<span class="tok-punc">)))</span>
+    <span class="tok-punc">(</span><span class="tok-fn">doseq</span> <span class="tok-punc">[</span>fx effects<span class="tok-punc">]</span>                <span class="tok-com">;; run side effects second</span>
+      <span class="tok-punc">(</span>run-effect! ctx fx<span class="tok-punc">))))</span></code></pre>
+        <p>
+          <strong>Why commit state before running effects?</strong> Suppose an
+          <code>:on-success</code> callback immediately calls
+          <code>pending-count</code> or sends a follow-up request. The map is
+          already up to date, so there is no stale-read bug.
+        </p>
+        <p>
+          <strong>Why keep Malli in <code>dev/</code>?</strong> All three repos
+          pinned different Malli versions (<code>0.20.0</code>,
+          <code>0.20.3</code>, <code>0.20.4</code>). Keeping Malli out of
+          <code>:deps</code> prevents version fights and guarantees zero schema
+          walks on the hot path. (If three repos share a kitchen, somebody
+          always brings three different blenders.)
+        </p>
+      </details>
     </section>
 
     <section class="card" id="step-2">
@@ -691,13 +1040,44 @@
           </p>
         </div>
       </div>
-      <pre><code>;; Worker side (easy-cv/workers/persistence.cljs)
-(defn- export-sqlite-transfer! [state]
-  (let [^js u8 (export-sqlite-bytes! state)
-        buf    (.-buffer u8)]
-    (ws/with-transfer {:sqlite/byte-length (.-byteLength u8)}
-                      buf
-                      [buf])))</code></pre>
+      <details class="deep-dive">
+        <summary>Under the Hood: Two-Part Wire Framing (<code>browser.cljs:65-106</code>)</summary>
+        <p>
+          This exact code runs on <strong>both</strong> sides — each realm
+          calls its own copy of <code>encode-frame</code> before sending and
+          <code>decode-frame</code> on arrival.
+        </p>
+<pre><code><span class="tok-punc">(</span><span class="tok-fn">defn</span> encode-frame
+  <span class="tok-punc">[{</span><span class="tok-kw">:keys</span> <span class="tok-punc">[</span>encode<span class="tok-punc">]}</span> msg<span class="tok-punc">]</span>
+  <span class="tok-punc">(</span><span class="tok-fn">let</span> <span class="tok-punc">[</span>transfer <span class="tok-punc">(</span>transfer-&gt;js-array <span class="tok-punc">(</span><span class="tok-kw">:msg/transfer</span> msg<span class="tok-punc">))]</span>
+    <span class="tok-punc">(</span><span class="tok-fn">if</span> <span class="tok-punc">(</span><span class="tok-fn">and</span> transfer <span class="tok-punc">(</span><span class="tok-fn">contains?</span> msg <span class="tok-kw">:msg/binary</span><span class="tok-punc">))</span>
+      <span class="tok-punc">(</span><span class="tok-fn">let</span> <span class="tok-punc">[</span>header <span class="tok-punc">(</span><span class="tok-fn">dissoc</span> msg <span class="tok-kw">:msg/transfer</span> <span class="tok-kw">:msg/binary</span><span class="tok-punc">)</span>
+            frame  <span class="tok-type">#js</span> <span class="tok-punc">[</span><span class="tok-tag">proto/transfer-frame-tag</span>   <span class="tok-com">;; "__cw_t__"</span>
+                        <span class="tok-punc">(</span>encode header<span class="tok-punc">)</span>            <span class="tok-com">;; 164 B Transit string</span>
+                        <span class="tok-punc">(</span><span class="tok-kw">:msg/binary</span> msg<span class="tok-punc">)]]</span>        <span class="tok-com">;; raw ArrayBuffer</span>
+        <span class="tok-type">#js</span> <span class="tok-punc">{</span><span class="tok-kw">:data</span> frame <span class="tok-kw">:transfer</span> transfer<span class="tok-punc">})</span>
+      <span class="tok-punc">(</span><span class="tok-fn">let</span> <span class="tok-punc">[</span>clean <span class="tok-punc">(</span><span class="tok-fn">if</span> transfer <span class="tok-punc">(</span><span class="tok-fn">dissoc</span> msg <span class="tok-kw">:msg/transfer</span><span class="tok-punc">)</span> msg<span class="tok-punc">)]</span>
+        <span class="tok-type">#js</span> <span class="tok-punc">{</span><span class="tok-kw">:data</span> <span class="tok-punc">(</span>encode clean<span class="tok-punc">)</span> <span class="tok-kw">:transfer</span> transfer<span class="tok-punc">}))))</span>
+
+<span class="tok-punc">(</span><span class="tok-fn">defn-</span> transfer-frame? <span class="tok-punc">[</span>raw<span class="tok-punc">]</span>
+  <span class="tok-punc">(</span><span class="tok-fn">and</span> <span class="tok-punc">(</span><span class="tok-type">js/Array.isArray</span> raw<span class="tok-punc">)</span>
+       <span class="tok-punc">(</span><span class="tok-fn">identical?</span> <span class="tok-punc">(</span>.-length raw<span class="tok-punc">)</span> <span class="tok-num">3</span><span class="tok-punc">)</span>
+       <span class="tok-punc">(</span><span class="tok-fn">identical?</span> <span class="tok-punc">(</span><span class="tok-fn">aget</span> raw <span class="tok-num">0</span><span class="tok-punc">)</span> <span class="tok-tag">proto/transfer-frame-tag</span><span class="tok-punc">)))</span>
+
+<span class="tok-punc">(</span><span class="tok-fn">defn</span> decode-frame
+  <span class="tok-punc">[{</span><span class="tok-kw">:keys</span> <span class="tok-punc">[</span>decode<span class="tok-punc">]}</span> raw<span class="tok-punc">]</span>
+  <span class="tok-punc">(</span><span class="tok-fn">if</span> <span class="tok-punc">(</span>transfer-frame? raw<span class="tok-punc">)</span>
+    <span class="tok-punc">(</span><span class="tok-fn">let</span> <span class="tok-punc">[</span>header <span class="tok-punc">(</span>decode <span class="tok-punc">(</span><span class="tok-fn">aget</span> raw <span class="tok-num">1</span><span class="tok-punc">))]</span>       <span class="tok-com">;; decode 164 B only!</span>
+      <span class="tok-punc">(</span><span class="tok-fn">if</span> <span class="tok-punc">(</span><span class="tok-fn">map?</span> header<span class="tok-punc">)</span>
+        <span class="tok-punc">(</span><span class="tok-fn">assoc</span> header <span class="tok-kw">:msg/binary</span> <span class="tok-punc">(</span><span class="tok-fn">aget</span> raw <span class="tok-num">2</span><span class="tok-punc">))</span> <span class="tok-com">;; attach raw buffer</span>
+        header<span class="tok-punc">))</span>
+    <span class="tok-punc">(</span>decode raw<span class="tok-punc">)))</span></code></pre>
+        <ul>
+          <li><strong>Why strip <code>:msg/transfer</code>?</strong> It is a directive for <code>.postMessage(data, transfer)</code>, not application data. Leaving it inside the header would ask Transit to serialize raw buffers.</li>
+          <li><strong>Why check <code>length === 3</code> + tag?</strong> Plain JS workers can still send normal arrays or objects. Only exact 3-slot frames starting with <code>"__cw_t__"</code> take the binary fast path.</li>
+          <li><strong>Detachment invariant:</strong> After <code>.postMessage(frame, [buf])</code>, <code>buf.byteLength</code> becomes <code>0</code> on the sender. That guarantees zero race conditions on shared bytes without locks.</li>
+        </ul>
+      </details>
       <p class="callout win">
         Result: the JSON header shrank from <strong>12,583,064 bytes</strong> to
         <strong>164 bytes</strong>. The real Chromium 4 MB round-trip dropped
@@ -734,10 +1114,30 @@
           </p>
         </div>
       </div>
-      <p>
-        Reuse one <code>t/reader</code> and one <code>t/writer</code> per
-        module. Never allocate them inside a message callback.
-      </p>
+      <details class="deep-dive">
+        <summary>Under the Hood: Why Reusing One Transit Reader &amp; Writer Matters</summary>
+<pre><code><span class="tok-com">;; easy-cv/src/easy_cv/utils/worker.cljs — loaded ONCE per realm</span>
+<span class="tok-punc">(</span><span class="tok-fn">def</span> <span class="tok-kw">^:private</span> transit-writer <span class="tok-punc">(</span><span class="tok-type">t/writer</span> <span class="tok-kw">:json</span><span class="tok-punc">))</span>
+<span class="tok-punc">(</span><span class="tok-fn">def</span> <span class="tok-kw">^:private</span> transit-reader <span class="tok-punc">(</span><span class="tok-type">t/reader</span> <span class="tok-kw">:json</span><span class="tok-punc">))</span>
+
+<span class="tok-punc">(</span><span class="tok-fn">def</span> transit-codec
+  <span class="tok-punc">{</span><span class="tok-kw">:encode</span> <span class="tok-op">#</span><span class="tok-punc">(</span><span class="tok-type">t/write</span> transit-writer <span class="tok-op">%</span><span class="tok-punc">)</span>
+   <span class="tok-kw">:decode</span> <span class="tok-op">#</span><span class="tok-punc">(</span><span class="tok-type">t/read</span>  transit-reader <span class="tok-op">%</span><span class="tok-punc">)})</span></code></pre>
+        <p>
+          <strong>Why does this stay safe?</strong> JS is single-threaded inside
+          each realm. Your main thread has one reader/writer pair. Your worker
+          has its own separate pair. Neither thread ever touches the other's
+          instance, so reusing them saves repeated cache and handler table
+          allocations with zero locking.
+        </p>
+        <p>
+          <strong>Wait — what if a worker sends plain JS objects?</strong>
+          <code>structured-clone-codec</code> passes the JS object straight to
+          <code>.postMessage</code>, where the browser's C++ serializer handles
+          it directly. Remember: <code>{:encode identity :decode identity}</code>
+          means <em>zero</em> ClojureScript work before the C++ boundary.
+        </p>
+      </details>
     </section>
 
     <section class="card" id="step-4">
@@ -769,14 +1169,40 @@
           </p>
         </div>
       </div>
-      <pre><code>(def ^:private shallow-ai-codec
-  (wb/make-shallow-js-codec
-   {:to-wire   clj-&gt;js
-    :from-wire (fn [^js raw]
-                 {:type   (.-type raw)
-                  :reqId  (.-reqId raw)
-                  :text   (.-text raw)
-                  :scores (.-scores raw)})}))</code></pre>
+      <details class="deep-dive">
+        <summary>Under the Hood: Why <code>js-&gt;clj</code> Hurts &amp; Exact Adapter Code</summary>
+<pre><code><span class="tok-com">;; easy-cv/src/easy_cv/fx/ai_llm.cljs — runs ONLY on MAIN thread</span>
+<span class="tok-punc">(</span><span class="tok-fn">def</span> <span class="tok-kw">^:private</span> shallow-ai-codec
+  <span class="tok-punc">(</span><span class="tok-type">wb/make-shallow-js-codec</span>
+   <span class="tok-punc">{</span><span class="tok-kw">:to-wire</span>   clj-&gt;js
+    <span class="tok-kw">:from-wire</span> <span class="tok-punc">(</span><span class="tok-fn">fn</span> <span class="tok-punc">[</span><span class="tok-type">^js</span> raw<span class="tok-punc">]</span>
+                 <span class="tok-punc">{</span><span class="tok-kw">:type</span>     <span class="tok-punc">(</span>.-type raw<span class="tok-punc">)</span>     <span class="tok-com">;; O(1) property read</span>
+                  <span class="tok-kw">:reqId</span>    <span class="tok-punc">(</span>.-reqId raw<span class="tok-punc">)</span>
+                  <span class="tok-kw">:text</span>     <span class="tok-punc">(</span>.-text raw<span class="tok-punc">)</span>     <span class="tok-com">;; untouched string</span>
+                  <span class="tok-kw">:scores</span>   <span class="tok-punc">(</span>.-scores raw<span class="tok-punc">)</span>   <span class="tok-com">;; untouched JS array</span>
+                  <span class="tok-kw">:progress</span> <span class="tok-punc">(</span>.-progress raw<span class="tok-punc">)})}))</span>
+
+<span class="tok-com">;; Only convert :scores when that specific route actually fires:</span>
+<span class="tok-str">"decision-results"</span>
+<span class="tok-punc">{</span><span class="tok-kw">:payload</span> <span class="tok-punc">(</span><span class="tok-fn">fn</span> <span class="tok-punc">[</span>msg<span class="tok-punc">]</span>
+            <span class="tok-punc">{</span><span class="tok-kw">:req-id</span> <span class="tok-punc">(</span><span class="tok-kw">:reqId</span> msg<span class="tok-punc">)</span>
+             <span class="tok-kw">:engine</span> <span class="tok-punc">(</span><span class="tok-kw">:engine</span> msg<span class="tok-punc">)</span>
+             <span class="tok-kw">:scores</span> <span class="tok-punc">(</span><span class="tok-fn">some-&gt;</span> <span class="tok-punc">(</span><span class="tok-kw">:scores</span> msg<span class="tok-punc">)</span>
+                             <span class="tok-punc">(</span>js-&gt;clj <span class="tok-kw">:keywordize-keys</span> <span class="tok-num">true</span><span class="tok-punc">))})}</span></code></pre>
+        <p>
+          <strong>Why is <code>js-&gt;clj</code> slow?</strong> It walks every
+          nested object with <code>Object.keys</code>, tests JS types, allocates
+          persistent array/hash maps, and runs <code>keyword</code> lookup on
+          every key string. On a 50k-row array in <code>bb-web-ds-tools</code>,
+          that spent 350.6 ms and allocated +79.1 MB of garbage! Reading fixed
+          fields directly with <code>.-type</code> lets V8 optimize the lookup
+          to an inline hidden-class offset.
+        </p>
+        <p>
+          <strong>Bonus:</strong> We did not have to edit a single line of the
+          983-line <code>public/ai-worker.js</code> file.
+        </p>
+      </details>
       <p>
         Measured speedup: <strong>18.8×</strong> on 2,000 token frames
         (<code>5.799 ms → 0.309 ms</code>) and <strong>8.1×</strong> on 200
@@ -814,6 +1240,33 @@
           </p>
         </div>
       </div>
+      <details class="deep-dive">
+        <summary>Under the Hood: Ordering Guarantee on Terminal Frames (<code>browser.cljs:246-252</code>)</summary>
+<pre><code><span class="tok-com">;; Inside run-effect! on MAIN thread</span>
+<span class="tok-kw">:fx/stream</span> <span class="tok-punc">(</span><span class="tok-fn">if-let</span> <span class="tok-punc">[</span>pump <span class="tok-punc">(</span><span class="tok-fn">get</span> <span class="tok-op">@</span>pumps a<span class="tok-punc">)]</span>
+             <span class="tok-punc">((</span><span class="tok-kw">:push!</span> pump<span class="tok-punc">)</span> <span class="tok-punc">(</span>extract-chunk b<span class="tok-punc">))</span>   <span class="tok-com">;; O(1) push to #js []</span>
+             <span class="tok-punc">(</span><span class="tok-fn">when-let</span> <span class="tok-punc">[</span>f <span class="tok-punc">(</span><span class="tok-kw">:on-stream</span> c<span class="tok-punc">)]</span> <span class="tok-punc">(</span>f b<span class="tok-punc">)))</span>
+
+<span class="tok-kw">:fx/settle</span> <span class="tok-punc">(</span><span class="tok-fn">do</span>
+             <span class="tok-punc">(</span>flush-pump! pumps a<span class="tok-punc">)</span>               <span class="tok-com">;; 1. emit remaining text</span>
+             <span class="tok-punc">(</span>deliver-terminal! b c<span class="tok-punc">))</span>            <span class="tok-com">;; 2. THEN call :on-done</span></code></pre>
+        <p>
+          <strong>Why does <code>flush-pump!</code> run before
+          <code>deliver-terminal!</code>?</strong> Imagine the worker emits
+          <code>"!"</code> and immediately sends <code>:reply</code> 1 ms later
+          before the next animation frame. Without that synchronous flush,
+          <code>:on-done</code> would fire before <code>"!"</code> ever reached
+          the screen.
+        </p>
+        <p>
+          <strong>Why a mutable JS array inside a pure-minded library?</strong>
+          The pump is an isolated local boundary object owned by one request ID.
+          Nobody else holds a reference to <code>buf</code>. Using
+          <code>#js []</code> + <code>set! (.-length buf) 0</code> avoids
+          allocating a new persistent vector on every token burst while keeping
+          the public API pure.
+        </p>
+      </details>
       <p>
         Note the honest caveat: for 2,000 tiny strings in Node, raw join time
         dropped from <strong>0.725 ms</strong> to <strong>0.195 ms</strong>
@@ -855,6 +1308,35 @@
           <code>:worker/decode-error</code> without hanging pending requests.
         </li>
       </ul>
+      <details class="deep-dive">
+        <summary>Under the Hood: Cooperative Cancel Inside <code>serve-worker!</code> (<code>server.cljs:52-78</code>)</summary>
+<pre><code><span class="tok-com">;; Runs inside WORKER realm — note js/Set for O(1) mutable lookup</span>
+<span class="tok-punc">(</span><span class="tok-fn">defn-</span> make-handler-ctx
+  <span class="tok-punc">[</span>scope codec req-id op binary <span class="tok-type">^js</span> cancelled<span class="tok-punc">]</span>
+  <span class="tok-punc">{</span><span class="tok-kw">:req-id</span>     req-id
+   <span class="tok-kw">:op</span>         op
+   <span class="tok-kw">:binary</span>     binary
+   <span class="tok-kw">:cancelled?</span> <span class="tok-punc">(</span><span class="tok-fn">fn</span> <span class="tok-punc">[]</span> <span class="tok-punc">(</span>.has cancelled req-id<span class="tok-punc">))</span>
+   <span class="tok-kw">:emit!</span>      <span class="tok-punc">(</span><span class="tok-fn">fn</span> <span class="tok-punc">[</span>payload<span class="tok-punc">]</span>
+                 <span class="tok-punc">(</span><span class="tok-fn">when-not</span> <span class="tok-punc">(</span>.has cancelled req-id<span class="tok-punc">)</span>
+                   <span class="tok-punc">(</span><span class="tok-type">browser/post-frame!</span>
+                    scope codec <span class="tok-punc">(</span><span class="tok-type">proto/stream-msg</span> req-id op payload<span class="tok-punc">))))})</span>
+
+<span class="tok-punc">(</span><span class="tok-fn">defn-</span> finish-request!
+  <span class="tok-punc">[</span>scope codec req-id op <span class="tok-type">^js</span> cancelled result<span class="tok-punc">]</span>
+  <span class="tok-punc">(</span><span class="tok-fn">when-not</span> <span class="tok-punc">(</span>.has cancelled req-id<span class="tok-punc">)</span>
+    <span class="tok-punc">(</span>post-reply! scope codec req-id op result<span class="tok-punc">))</span>
+  <span class="tok-punc">(</span>.delete cancelled req-id<span class="tok-punc">))</span>       <span class="tok-com">;; never leak cancelled IDs</span></code></pre>
+        <p>
+          <strong>Wait — can a worker interrupt synchronous JS mid-loop?</strong>
+          No. Because the worker is also single-threaded, a cancel message sits
+          in the worker's event queue until the current handler yields (e.g., an
+          <code>await</code> or Promise boundary) — or finishes. That is why we
+          call it <em>cooperative</em> cancellation: async ops check
+          <code>(:cancelled? ctx)</code> between chunks and bail cleanly, and
+          even non-async ops suppress their wasted reply frame.
+        </p>
+      </details>
     </section>
 
     <section class="card" id="step-7">
@@ -912,14 +1394,14 @@
 
     <section class="card" id="run">
       <h2>Reproduce Every Test and Benchmark</h2>
-      <pre><code>git clone https://github.com/davidpham87/cljs-worker.git
-cd cljs-worker
+<pre><code>git clone https://github.com/davidpham87/cljs-worker.git
+<span class="tok-fn">cd</span> cljs-worker
 npm install
 
-npm run test:cljc     # JVM clojure.test + Malli + test.check PBT
-npm run test:node     # shadow-cljs :node-test (15 tests, 47 assertions)
-npm run test:browser  # Playwright real Workers (17 tests, 52 assertions)
-npm run bench:gains   # Node + Chromium before/after log</code></pre>
+npm run test:cljc     <span class="tok-com"># JVM clojure.test + Malli + test.check PBT</span>
+npm run test:node     <span class="tok-com"># shadow-cljs :node-test (15 tests, 47 assertions)</span>
+npm run test:browser  <span class="tok-com"># Playwright real Workers (17 tests, 52 assertions)</span>
+npm run bench:gains   <span class="tok-com"># Node + Chromium before/after log</span></code></pre>
       <p>
         Keep your worker modules clean: never require <code>re-frame</code> or
         <code>reagent</code> inside <code>:web-worker true</code> builds. Only
@@ -931,5 +1413,24 @@ npm run bench:gains   # Node + Chromium before/after log</code></pre>
       Published from <code>cljs-worker/docs/index.html</code> via GitHub Actions.
     </footer>
   </div>
+  <script>
+    (function () {
+      var btn = document.getElementById("toggle-all-deep");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var drawers = document.querySelectorAll("details.deep-dive");
+        var anyClosed = false;
+        for (var i = 0; i < drawers.length; i++) {
+          if (!drawers[i].open) anyClosed = true;
+        }
+        for (var j = 0; j < drawers.length; j++) {
+          drawers[j].open = anyClosed;
+        }
+        btn.textContent = anyClosed
+          ? "Collapse all deep dives"
+          : "Expand all deep dives";
+      });
+    })();
+  </script>
 </body>
 </html>
