@@ -17,4 +17,9 @@
   :bench
   {:target    :node-script
    :output-to "target/bench.cjs"
-   :main      cljs-worker.bench/main}}}
+   :main      cljs-worker.bench/main}
+
+  :gains-bench
+  {:target    :node-script
+   :output-to "target/gains-bench.cjs"
+   :main      cljs-worker.gains-bench/main}}}

@@ -8,7 +8,8 @@
     "test:cljc": "clojure -X:test",
     "test:node": "shadow-cljs compile node-test && node target/node-tests.cjs",
     "test:browser": "shadow-cljs compile browser-test && node scripts/run-browser-tests.mjs",
-    "bench": "shadow-cljs compile bench && node target/bench.cjs"
+    "bench": "shadow-cljs compile bench && node target/bench.cjs",
+    "bench:gains": "shadow-cljs compile gains-bench && node scripts/run-benchmarks.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1",
