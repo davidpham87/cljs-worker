@@ -1,0 +1,20 @@
+{:deps {:aliases [:shadow-cljs]}
+ :dev-http {8022 "target/browser-test"}
+ :builds
+ {:node-test
+  {:target    :node-test
+   :output-to "target/node-tests.js"
+   :ns-regexp "^cljs-worker\\.(protocol|core)-test$"
+   :autorun   true}
+
+  :browser-test
+  {:target    :browser-test
+   :test-dir  "target/browser-test"
+   :ns-regexp "^cljs-worker\\..*-test$"
+   :devtools  {:http-root "target/browser-test"
+               :http-port 8022}}
+
+  :bench
+  {:target    :node-script
+   :output-to "target/bench.js"
+   :main      cljs-worker.bench/main}}}

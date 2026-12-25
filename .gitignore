@@ -1,0 +1,7 @@
+node_modules/
+target/
+.shadow-cljs/
+.cpcache/
+.calva/
+.nrepl-port
+*.log

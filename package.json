@@ -1,0 +1,17 @@
+{
+  "name": "cljs-worker",
+  "version": "0.1.0",
+  "description": "Decomplected Web Worker protocol, browser shell, server, core.async, and Re-frame adapter for ClojureScript",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:cljc": "clojure -X:test",
+    "test:node": "shadow-cljs compile node-test && node target/node-tests.js",
+    "test:browser": "shadow-cljs compile browser-test && node scripts/run-browser-tests.mjs",
+    "bench": "shadow-cljs compile bench && node target/bench.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "shadow-cljs": "^3.6.0"
+  }
+}
