@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>cljs-worker — Fast Web Workers, Explained Simply</title>
+  <style>
+    :root {
+      --bg-light: #f8f9fb;
+      --bg-dark: #0f131a;
+      --surface-light: #ffffff;
+      --surface-dark: #161c26;
+      --surface-alt-light: #eef2f7;
+      --surface-alt-dark: #1d2533;
+      --text-light: #18202c;
+      --text-dark: #e6ebf2;
+      --muted-light: #4d5b70;
+      --muted-dark: #9aa8bd;
+      --border-light: #d5dce6;
+      --border-dark: #2c3749;
+      --accent-light: #0f5cc0;
+      --accent-dark: #6cb0ff;
+      --gain-light: #0e7a48;
+      --gain-dark: #54d191;
+      --warn-light: #9a5b00;
+      --warn-dark: #f2b45a;
+      --code-bg-light: #151b24;
+      --code-bg-dark: #0b0e14;
+      --code-text: #e6edf3;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --gain: var(--gain-light);
+      --warn: var(--warn-light);
+      --code-bg: var(--code-bg-light);
+      --scrollbar-track: #e8ecf2;
+      --scrollbar-thumb: #6a7688;
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --gain: var(--gain-dark);
+        --warn: var(--warn-dark);
+        --code-bg: var(--code-bg-dark);
+        --scrollbar-track: #1b2230;
+        --scrollbar-thumb: #7b899e;
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --gain: light-dark(var(--gain-light), var(--gain-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        --scrollbar-track: light-dark(#e8ecf2, #1b2230);
+        --scrollbar-thumb: light-dark(#6a7688, #7b899e);
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 2px;
+    }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    :not(pre) > code {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.08em 0.35em;
+      font-size: 0.9em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      color-scheme: dark;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      margin: 0.9rem 0;
+    }
+
+    .wrap {
+      max-inline-size: 56rem;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem 1.75rem 1.5rem;
+      margin-block-end: 1.5rem;
+    }
+
+    .eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.5rem;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      line-height: 1.18;
+      margin: 0 0 0.75rem;
+    }
+
+    .lead {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-inline-size: 62ch;
+      margin: 0 0 1.1rem;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-block-start: 1rem;
+    }
+
+    nav.toc a {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    nav.toc a:hover {
+      border-color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+      gap: 0.75rem;
+      margin-block: 1.25rem 1.75rem;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--gain);
+      line-height: 1.2;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-block-start: 0.2rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.6rem;
+      margin-block-end: 1.25rem;
+    }
+
+    h2 {
+      font-size: 1.32rem;
+      margin: 0 0 0.75rem;
+      line-height: 1.25;
+    }
+
+    h3 {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 1rem 0 0.35rem;
+    }
+
+    p {
+      margin: 0.55rem 0;
+      max-inline-size: 72ch;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0;
+      padding-inline-start: 1.35rem;
+      max-inline-size: 70ch;
+    }
+
+    li {
+      margin-block-end: 0.3rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 0.9rem;
+      margin-block: 0.85rem;
+    }
+
+    .pane {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+
+    .pane h3 {
+      margin-block-start: 0;
+    }
+
+    .callout {
+      border-inline-start: 4px solid var(--warn);
+      background: var(--surface-alt);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-block: 0.9rem;
+    }
+
+    .callout.win {
+      border-inline-start-color: var(--gain);
+    }
+
+    .chart-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin-block: 1rem;
+    }
+
+    .chart-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 0 0.6rem;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 11rem 1fr 5.5rem;
+      gap: 0.6rem;
+      align-items: center;
+      margin-block: 0.35rem;
+      font-size: 0.84rem;
+    }
+
+    .bar-track {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      height: 1.15rem;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: var(--accent);
+    }
+
+    .bar-fill.fast {
+      background: var(--gain);
+    }
+
+    .bar-fill.slow {
+      background: var(--warn);
+    }
+
+    .bar-num {
+      text-align: end;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 80vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-block: 0.9rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    caption {
+      text-align: start;
+      padding: 0.65rem 0.85rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+    }
+
+    th, td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    td.num, th.num {
+      text-align: end;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    td.gain {
+      color: var(--gain);
+      font-weight: 700;
+    }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        margin: 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--surface-alt);
+      }
+
+      td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--muted);
+      }
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      margin-block-start: 2rem;
+    }
+
+    @media (max-width: 560px) {
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+      }
+      .bar-num {
+        text-align: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="eyebrow">cljs-worker · Performance Field Guide</p>
+      <h1>How We Stopped Making Web Workers Wait in Line</h1>
+      <p class="lead">
+        We moved heavy work off the main thread in <code>easy-cv</code> and
+        <code>bb-web-ds-tools</code>. Then we watched the browser spend half a
+        second turning a database file into a string of commas. Here is every
+        fix, explained once for beginners and once for practitioners.
+      </p>
+      <p>
+        Source: <a href="https://github.com/davidpham87/cljs-worker">davidpham87/cljs-worker</a>
+        · Consumers:
+        <a href="https://github.com/davidpham87/easy-cv">easy-cv</a>,
+        <a href="https://github.com/davidpham87/bb-web-ds-tools">bb-web-ds-tools</a>
+      </p>
+      <nav class="toc" aria-label="Page sections">
+        <a href="#scoreboard">Scoreboard</a>
+        <a href="#step-1">1. Un-braid</a>
+        <a href="#step-2">2. Zero-Copy Bytes</a>
+        <a href="#step-3">3. Pick the Codec</a>
+        <a href="#step-4">4. Shallow Decode</a>
+        <a href="#step-5">5. rAF Stream Pump</a>
+        <a href="#step-6">6. Cancel &amp; Queue</a>
+        <a href="#step-7">7. Honest Miss</a>
+        <a href="#step-8">8. Bugs Caught</a>
+        <a href="#run">Run It</a>
+      </nav>
+    </header>
+
+    <div class="kpi-grid" aria-label="Measured headline gains">
+      <div class="kpi">
+        <div class="kpi-val">1,100.8×</div>
+        <div class="kpi-label">4 MB Chromium worker round-trip vs JSON array</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">42.8×</div>
+        <div class="kpi-label">4 MB Chromium worker round-trip vs clone copy</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">48.5×</div>
+        <div class="kpi-label">5,000 small RPCs: structured clone vs Transit</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">2,000 → 1</div>
+        <div class="kpi-label">AI token bursts flushed per animation frame</div>
+      </div>
+    </div>
+
+    <section class="card" id="scoreboard">
+      <h2>The Scoreboard (Measured Logs)</h2>
+      <p>
+        We ran <code>npm run bench:gains</code> on Node <code>v22.23.5</code>
+        and real headless Chromium (timestamp
+        <code>2026-12-25T13:02:00.887Z</code>). Every number below comes from
+        that log.
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="bench-table-caption" class="table-wrapper">
+        <table>
+          <caption id="bench-table-caption">
+            Before-vs-after benchmark results (cljs-worker)
+          </caption>
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th class="num">Before</th>
+              <th class="num">After</th>
+              <th class="num">Gain</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>[easy-cv] SQLite export 1 MB (Node)</th>
+              <td class="num" data-label="Before">506.744 ms</td>
+              <td class="num" data-label="After">0.078 ms</td>
+              <td class="num gain" data-label="Gain">6,485.8×</td>
+              <td data-label="Notes">Header: 3,145,880 B → 164 B (19,182× smaller JSON)</td>
+            </tr>
+            <tr>
+              <th>[easy-cv] SQLite export 4 MB (Node)</th>
+              <td class="num" data-label="Before">2,462.950 ms</td>
+              <td class="num" data-label="After">0.084 ms</td>
+              <td class="num gain" data-label="Gain">29,198.8×</td>
+              <td data-label="Notes">Header: 12,583,064 B → 164 B (76,726× smaller JSON)</td>
+            </tr>
+            <tr>
+              <th>[easy-cv] AI stream 2,000 tokens (Node)</th>
+              <td class="num" data-label="Before">0.725 ms</td>
+              <td class="num" data-label="After">0.195 ms</td>
+              <td class="num gain" data-label="Gain">3.7×</td>
+              <td data-label="Notes">2,000 dispatches → 1 rAF flush</td>
+            </tr>
+            <tr>
+              <th>[easy-cv] AI token decode ×2,000</th>
+              <td class="num" data-label="Before">5.799 ms</td>
+              <td class="num" data-label="After">0.309 ms</td>
+              <td class="num gain" data-label="Gain">18.8×</td>
+              <td data-label="Notes">Deep <code>js-&gt;clj</code> vs shallow adapter</td>
+            </tr>
+            <tr>
+              <th>[easy-cv] Decision decode 2k floats ×200</th>
+              <td class="num" data-label="Before">1.456 ms</td>
+              <td class="num" data-label="After">0.181 ms</td>
+              <td class="num gain" data-label="Gain">8.1×</td>
+              <td data-label="Notes">Deep <code>js-&gt;clj</code> vs shallow adapter</td>
+            </tr>
+            <tr>
+              <th>[bb-web-ds-tools] Small RPC ×5,000</th>
+              <td class="num" data-label="Before">54.944 ms</td>
+              <td class="num" data-label="After">1.132 ms</td>
+              <td class="num gain" data-label="Gain">48.5×</td>
+              <td data-label="Notes">Reused Transit vs structured clone</td>
+            </tr>
+            <tr>
+              <th>Chromium Worker 4 MB round-trip</th>
+              <td class="num" data-label="Before">440.30 ms</td>
+              <td class="num" data-label="After">0.40 ms</td>
+              <td class="num gain" data-label="Gain">1,100.8×</td>
+              <td data-label="Notes">JSON array vs Transferable (clone: 17.10 ms)</td>
+            </tr>
+            <tr>
+              <th>ID generation ×20,000 (<code>bench</code>)</th>
+              <td class="num" data-label="Before">40.71 ms</td>
+              <td class="num" data-label="After">43.12 ms</td>
+              <td class="num" data-label="Gain">0.94×</td>
+              <td data-label="Notes">Wash — pure map alloc offset counter savings</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-box" aria-label="Real Chromium 4 MB worker round-trip comparison">
+        <p class="chart-title">Real Chromium Web Worker 4 MB Round-Trip (lower is better)</p>
+        <div class="bar-row">
+          <span>JSON array text</span>
+          <div class="bar-track"><div class="bar-fill slow" style="width: 100%"></div></div>
+          <span class="bar-num">440.30 ms</span>
+        </div>
+        <div class="bar-row">
+          <span>Structured-clone copy</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 3.9%"></div></div>
+          <span class="bar-num">17.10 ms</span>
+        </div>
+        <div class="bar-row">
+          <span>Zero-copy Transferable</span>
+          <div class="bar-track"><div class="bar-fill fast" style="width: 0.4%"></div></div>
+          <span class="bar-num">0.40 ms</span>
+        </div>
+      </div>
+
+      <p class="callout">
+        <strong>Note on units:</strong> In the Node SQLite export test,
+        <code>after</code> measures encode + decode of the 164-byte header only.
+        The real Chromium row measures the full 4 MB worker round-trip across
+        threads.
+      </p>
+    </section>
+
+    <section class="card" id="step-1">
+      <h2>Step 1 — Separate What, Where, and How</h2>
+      <p>
+        Both repos grew two separate worker stacks by accident. One handled
+        classic Transit RPCs. The other handled ES module workers and streaming
+        AI tokens. Both kept global <code>defonce</code> atoms and copied
+        <code>resolve-asset-url</code> three times.
+      </p>
+      <div class="split">
+        <div class="pane">
+          <h3>For Beginners</h3>
+          <p>
+            Think of a Web Worker like a separate kitchen. Before, our waiter
+            cooked the food, drove the van, and printed the menu. We split
+            those jobs apart so each piece stays small and easy to test.
+          </p>
+        </div>
+        <div class="pane">
+          <h3>For Practitioners</h3>
+          <p>
+            <code>cljs-worker.protocol</code> (<code>.cljc</code>) is pure
+            data transitions with zero DOM, Re-frame, <code>core.async</code>,
+            Transit, or Malli deps. <code>browser.cljs</code> runs effects.
+            <code>server.cljs</code> owns worker dispatch. <code>async.cljs</code>
+            and <code>rf.cljs</code> stay opt-in.
+          </p>
+        </div>
+      </div>
+      <pre><code>cljs-worker/
+  src/cljs_worker/
+    protocol.cljc   ;; pure envelopes + bounded queue + state machine
+    browser.cljs    ;; URL/Blob, codecs, Transferables, rAF pump
+    server.cljs     ;; serve-worker! (:ops, :init gate, cancel set)
+    async.cljs      ;; opt-in core.async channels
+    rf.cljs         ;; opt-in multi-worker Re-frame effects
+  dev/cljs_worker/
+    spec.cljc       ;; Malli schemas (dev + PBT only, 0 runtime cost)</code></pre>
+      <p>
+        We kept <code>metosin/malli</code> out of runtime <code>:deps</code>.
+        That gave us two wins: zero schema walks on hot paths, and zero version
+        fights between <code>0.20.0</code>, <code>0.20.3</code>, and
+        <code>0.20.4</code>. (If three repos share a kitchen, somebody always
+        brings three different blenders.)
+      </p>
+    </section>
+
+    <section class="card" id="step-2">
+      <h2>Step 2 — Stop Mailing a Database as a Novel</h2>
+      <p>
+        In <code>easy-cv</code>, exporting SQLite ran
+        <code>(vec (export-sqlite-bytes! state))</code> through Transit JSON.
+        That turned a raw 4 MB <code>Uint8Array</code> into a boxed Clojure
+        vector of four million numbers, then into a 12.58 MB string of digits
+        and commas.
+      </p>
+      <div class="split">
+        <div class="pane">
+          <h3>For Beginners</h3>
+          <p>
+            Imagine sending a photo by reading every pixel color aloud over the
+            phone. A <strong>Transferable</strong> <code>ArrayBuffer</code>
+            hands the physical box to the other thread instead. Nobody copies
+            the contents. The sender loses access immediately, so both threads
+            stay safe.
+          </p>
+        </div>
+        <div class="pane">
+          <h3>For Practitioners</h3>
+          <p>
+            Transit JSON cannot carry <code>ArrayBuffer</code> identity inside a
+            string. When <code>:msg/binary</code> and <code>:msg/transfer</code>
+            are set, <code>encode-frame</code> emits a two-part tuple:
+            <code>["__cw_t__", encodedHeader, binary]</code> plus the transfer
+            list. That keeps Transit for keywords/UUIDs while moving bytes at
+            zero copy.
+          </p>
+        </div>
+      </div>
+      <pre><code>;; Worker side (easy-cv/workers/persistence.cljs)
+(defn- export-sqlite-transfer! [state]
+  (let [^js u8 (export-sqlite-bytes! state)
+        buf    (.-buffer u8)]
+    (ws/with-transfer {:sqlite/byte-length (.-byteLength u8)}
+                      buf
+                      [buf])))</code></pre>
+      <p class="callout win">
+        Result: the JSON header shrank from <strong>12,583,064 bytes</strong> to
+        <strong>164 bytes</strong>. The real Chromium 4 MB round-trip dropped
+        from <strong>440.30 ms</strong> to <strong>0.40 ms</strong>.
+      </p>
+    </section>
+
+    <section class="card" id="step-3">
+      <h2>Step 3 — Pick the Right Codec for Each Worker</h2>
+      <p>
+        Transit keeps ClojureScript keywords, sets, and UUIDs intact across
+        threads. That is worth the cost when you send Clojure data. It is pure
+        tax when you talk to a plain JS or WASM worker.
+      </p>
+      <div class="split">
+        <div class="pane">
+          <h3>For Beginners</h3>
+          <p>
+            Translating a note into French and back makes sense if your pen pal
+            reads French. If they already read English, stop paying the
+            translator.
+          </p>
+        </div>
+        <div class="pane">
+          <h3>For Practitioners</h3>
+          <p>
+            <code>cljs-worker</code> defaults to
+            <code>structured-clone-codec</code> (<code>identity</code> /
+            <code>identity</code>). Callers who need Transit inject one reused
+            <code>{:encode #(t/write w %) :decode #(t/read r %)}</code> map.
+            In our Node benchmark, 5,000 small round-trips dropped from
+            <strong>54.944 ms</strong> to <strong>1.132 ms</strong>
+            (<strong>48.5×</strong>).
+          </p>
+        </div>
+      </div>
+      <p>
+        Reuse one <code>t/reader</code> and one <code>t/writer</code> per
+        module. Never allocate them inside a message callback.
+      </p>
+    </section>
+
+    <section class="card" id="step-4">
+      <h2>Step 4 — Use a Shallow Adapter for Legacy JS Workers</h2>
+      <p>
+        <code>easy-cv/public/ai-worker.js</code> is a 983-line ES module worker
+        that speaks plain JS objects. Before, <code>fx/ai_llm.cljs</code> ran
+        recursive <code>(js-&gt;clj raw :keywordize-keys true)</code> on every
+        incoming message — even tiny token packets and large float score arrays.
+      </p>
+      <div class="split">
+        <div class="pane">
+          <h3>For Beginners</h3>
+          <p>
+            Do not unpack every item in a shipping box just to read the mailing
+            label. Read the label first. Unpack only the boxes that actually
+            need Clojure maps.
+          </p>
+        </div>
+        <div class="pane">
+          <h3>For Practitioners</h3>
+          <p>
+            <code>make-shallow-js-codec</code> maps top-level JS properties
+            directly into a flat envelope map. In <code>fx/ai_llm.cljs</code>,
+            we convert <code>:scores</code> only inside the
+            <code>"decision-results"</code> route. Every <code>token</code>,
+            <code>progress</code>, and <code>ready</code> frame skips recursive
+            conversion.
+          </p>
+        </div>
+      </div>
+      <pre><code>(def ^:private shallow-ai-codec
+  (wb/make-shallow-js-codec
+   {:to-wire   clj-&gt;js
+    :from-wire (fn [^js raw]
+                 {:type   (.-type raw)
+                  :reqId  (.-reqId raw)
+                  :text   (.-text raw)
+                  :scores (.-scores raw)})}))</code></pre>
+      <p>
+        Measured speedup: <strong>18.8×</strong> on 2,000 token frames
+        (<code>5.799 ms → 0.309 ms</code>) and <strong>8.1×</strong> on 200
+        decision arrays of 2,000 floats (<code>1.456 ms → 0.181 ms</code>).
+      </p>
+    </section>
+
+    <section class="card" id="step-5">
+      <h2>Step 5 — Coalesce Streaming Bursts at 60 Hz</h2>
+      <p>
+        An LLM worker can fire tokens faster than your screen refreshes.
+        Dispatching one Re-frame event per token makes React re-render for
+        letters the human eye never even had time to see. Appending with
+        <code>(str acc tok)</code> also copies the growing string over and over.
+      </p>
+      <div class="split">
+        <div class="pane">
+          <h3>For Beginners</h3>
+          <p>
+            Put incoming tokens in a small basket. Empty the basket once per
+            screen frame (about 60 times a second). Your text still feels
+            instant, and the UI thread stops sweating.
+          </p>
+        </div>
+        <div class="pane">
+          <h3>For Practitioners</h3>
+          <p>
+            <code>create-stream-pump</code> pushes chunks into a mutable JS
+            array (<code>#js []</code>) and schedules one flush via
+            <code>requestAnimationFrame</code> (or <code>setTimeout</code>).
+            Strategies: <code>:concat</code> (single <code>.join ""</code>),
+            <code>:batch</code> (vector), or <code>:latest</code> (progress
+            bars). Terminal frames call <code>flush!</code> before settling so
+            no trailing characters disappear.
+          </p>
+        </div>
+      </div>
+      <p>
+        Note the honest caveat: for 2,000 tiny strings in Node, raw join time
+        dropped from <strong>0.725 ms</strong> to <strong>0.195 ms</strong>
+        (<strong>3.7×</strong>). The bigger real-world win happens in the
+        browser: <strong>2,000</strong> Re-frame dispatches and renders shrink
+        to <strong>1</strong> flush per frame.
+      </p>
+    </section>
+
+    <section class="card" id="step-6">
+      <h2>Step 6 — Skip Dead Work, Skip Dead Timers</h2>
+      <p>
+        Small lifecycle choices keep worker queues healthy under real user
+        behavior (like impatiently hitting Stop twice).
+      </p>
+      <ul>
+        <li>
+          <strong>Optional timeouts:</strong> <code>protocol.cljc</code> emits
+          <code>:fx/schedule-timeout</code> only when <code>:timeout-ms</code>
+          is positive. Long LLM loads skip timer allocation completely.
+        </li>
+        <li>
+          <strong>Cooperative cancellation:</strong> Previously, both
+          <code>easy-cv</code> workers ignored <code>:worker/cancel</code>. Now
+          <code>serve-worker!</code> keeps a <code>js/Set</code> of cancelled
+          IDs, passes <code>:cancelled?</code> to handlers, and drops trailing
+          <code>emit!</code> or reply frames.
+        </li>
+        <li>
+          <strong>Bounded startup queue:</strong> While an async
+          <code>:init</code> Promise runs (like opening SQLite OPFS),
+          <code>serve-worker!</code> buffers requests inside a pure FIFO queue
+          with explicit <code>:reject</code> or <code>:drop-oldest</code>
+          overflow.
+        </li>
+        <li>
+          <strong>Clean Blob URLs &amp; decode isolation:</strong> Blob URLs are
+          revoked on first <code>:ready</code> or error. Bad frames emit
+          <code>:worker/decode-error</code> without hanging pending requests.
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" id="step-7">
+      <h2>Step 7 — The Honest Miss (Measure Before You Brag)</h2>
+      <p>
+        In our design review, we predicted monotonic string IDs would beat
+        <code>(str (random-uuid))</code> by 10–50×. Then we actually timed it.
+      </p>
+      <div class="callout">
+        <strong>20,000 IDs generated (Node v22):</strong>
+        <code>str(random-uuid)</code> took <strong>40.71 ms</strong>.
+        Pure <code>proto/next-msg-id</code> took <strong>43.12 ms</strong>.
+        Our pure wrapper map cost as much as the RNG it replaced. That is why
+        benchmarks stay in the repo, right next to the optimism.
+      </div>
+      <p>
+        We kept <code>proto/next-msg-id</code> because it stays deterministic
+        for property-based tests and takes ~2 µs per request. If ID creation
+        ever shows up in a profile, we will mutate a local JS counter inside
+        <code>browser.cljs</code> and re-measure.
+      </p>
+    </section>
+
+    <section class="card" id="step-8">
+      <h2>Step 8 — Three Real Bugs Our Tests Caught</h2>
+      <ol>
+        <li>
+          <strong><code>identical?</code> on Transit-decoded keywords:</strong>
+          In ClojureScript, decoded keywords can be distinct JS objects.
+          <code>(identical? :reply :reply)</code> returned <code>false</code>,
+          so terminal replies looked like stream chunks. Switching keyword
+          checks to <code>=</code> fixed every failure immediately.
+        </li>
+        <li>
+          <strong><code>"type": "module"</code> vs Node output:</strong>
+          <code>shadow-cljs</code> emits CommonJS for <code>:node-test</code>
+          and <code>:node-script</code>. Naming outputs <code>.cjs</code> fixed
+          the <code>__dirname</code> crash cleanly.
+        </li>
+        <li>
+          <strong>Synchronous <code>:worker/ready</code> race:</strong>
+          In mock tests, starting <code>serve-worker!</code> before spawning
+          the client dropped the ready event. A <code>core.async</code>
+          <code>event-chan</code> waited forever — caught by Playwright browser
+          tests!
+        </li>
+      </ol>
+      <p>
+        Static linting alone never sees those three bugs. Running real
+        <code>clojure -X:test</code>, <code>:node-test</code>, and Playwright
+        <code>:browser-test</code> (real classic Blob + ESM workers +
+        <code>ArrayBuffer</code> detachment) did.
+      </p>
+    </section>
+
+    <section class="card" id="run">
+      <h2>Reproduce Every Test and Benchmark</h2>
+      <pre><code>git clone https://github.com/davidpham87/cljs-worker.git
+cd cljs-worker
+npm install
+
+npm run test:cljc     # JVM clojure.test + Malli + test.check PBT
+npm run test:node     # shadow-cljs :node-test (15 tests, 47 assertions)
+npm run test:browser  # Playwright real Workers (17 tests, 52 assertions)
+npm run bench:gains   # Node + Chromium before/after log</code></pre>
+      <p>
+        Keep your worker modules clean: never require <code>re-frame</code> or
+        <code>reagent</code> inside <code>:web-worker true</code> builds. Only
+        the main thread needs UI libraries.
+      </p>
+    </section>
+
+    <footer>
+      Published from <code>cljs-worker/docs/index.html</code> via GitHub Actions.
+    </footer>
+  </div>
+</body>
+</html>

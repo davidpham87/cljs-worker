@@ -4,6 +4,9 @@ Decomplected Web Worker protocol, thin browser shell, worker-side server,
 opt-in `core.async` channels, and multi-worker Re-frame effects for
 ClojureScript.
 
+- Optimization guide (GitHub Pages):
+  https://davidpham87.github.io/cljs-worker/
+
 ## Architecture
 
 ```text
